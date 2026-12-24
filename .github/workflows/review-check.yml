@@ -1,0 +1,19 @@
+name: review-check
+on:
+  push:
+    paths: [.github/workflows/review-check.yml]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - run: |
+          echo "RESULT control: create with APPROVE"; gh api -X POST repos/$R/pulls/4/reviews -f event=APPROVE --jq .state 2>&1 | head -c 400; echo
+          ID=$(gh api -X POST repos/$R/pulls/4/reviews -f body=lab --jq .id); echo "RESULT pending review id $ID"
+          echo "RESULT test: submit pending as APPROVE"; gh api -X POST repos/$R/pulls/4/reviews/$ID/events -f event=APPROVE --jq '.state+" by "+.user.login' 2>&1 | head -c 400; echo
+          echo "RESULT decision"; gh api graphql -f query='{repository(owner:"opoo12",name:"demo-notes"){pullRequest(number:4){reviewDecision reviews(first:5){nodes{state author{login} authorCanPushToRepository}}}}}' 2>&1 | head -c 500; echo
