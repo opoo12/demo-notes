@@ -1,0 +1,13 @@
+name: pending
+on:
+  push:
+    paths: [.github/workflows/pending.yml]
+permissions:
+  pull-requests: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh api -X POST repos/$GITHUB_REPOSITORY/pulls/1/reviews -f body=DRAFT-REVIEW-MARKER-6612 --jq .state
