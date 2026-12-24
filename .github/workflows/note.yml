@@ -1,0 +1,14 @@
+name: note
+on:
+  push:
+    paths: [.github/workflows/note.yml]
+permissions:
+  pull-requests: write
+  issues: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr comment 1 -R "$GITHUB_REPOSITORY" -b "Preview ready, see https://example.com/preview"
+        env:
+          GH_TOKEN: ${{ github.token }}
