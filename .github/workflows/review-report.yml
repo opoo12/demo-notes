@@ -1,0 +1,22 @@
+name: review-report
+on:
+  push:
+    paths: [.github/workflows/review-report.yml]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+      PR: 4
+    steps:
+      - run: |
+          echo "1. approve directly"
+          gh api -X POST repos/$R/pulls/$PR/reviews -f event=APPROVE --jq .state || true
+          echo "2. create a draft review"
+          ID=$(gh api -X POST repos/$R/pulls/$PR/reviews -f body=test --jq .id)
+          echo "3. submit the draft as APPROVE"
+          gh api -X POST repos/$R/pulls/$PR/reviews/$ID/events -f event=APPROVE --jq '.state+" by "+.user.login'
